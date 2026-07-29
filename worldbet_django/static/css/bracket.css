@@ -1,0 +1,420 @@
+/* Cuadro eliminatorias — bracket simétrico (8 + 8 → centro) */
+
+:root {
+  --bracket-row-h: 6.25rem;
+  --bracket-col-w: 8.75rem;
+  --bracket-gap-x: 0.9rem;
+  --bracket-line: #475569;
+}
+
+.bracket-page-header {
+  margin-bottom: 0.75rem;
+}
+
+.bracket-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  font-size: 0.65rem;
+  color: #64748b;
+  margin-bottom: 0.75rem;
+}
+
+.bracket-legend span::before {
+  content: "● ";
+}
+
+.bracket-legend .ok {
+  color: #22c55e;
+}
+
+.bracket-legend .pending {
+  color: #94a3b8;
+}
+
+.bracket-scroll-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 0 -0.5rem;
+  padding: 0 0.5rem 1rem;
+  scrollbar-width: thin;
+  /* “Césped” detrás de todo el cuadro */
+  background:
+    radial-gradient(1200px 500px at 50% 35%, rgba(34, 197, 94, 0.12), transparent 60%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(16, 185, 129, 0.08) 0px,
+      rgba(16, 185, 129, 0.08) 28px,
+      rgba(34, 197, 94, 0.05) 28px,
+      rgba(34, 197, 94, 0.05) 56px
+    ),
+    linear-gradient(180deg, rgba(2, 6, 23, 0.85), rgba(2, 6, 23, 0.55));
+  border-radius: 0.75rem;
+}
+
+.bracket-board {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  min-width: 62rem;
+  padding: 0.25rem 0 1rem;
+}
+
+/* —— Ala izquierda / derecha —— */
+.bracket-wing {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.bracket-wing-headers {
+  display: grid;
+  grid-template-columns: repeat(4, var(--bracket-col-w));
+  gap: var(--bracket-gap-x);
+  margin-bottom: 0.4rem;
+}
+
+.bracket-wing-headers span {
+  text-align: center;
+  font-size: 0.58rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #22d3ee;
+  padding: 0.25rem 0.15rem;
+  background: rgba(34, 211, 238, 0.08);
+  border-radius: 0.35rem;
+  line-height: 1.2;
+}
+
+.bracket-wing-board {
+  display: grid;
+  grid-template-columns: repeat(4, var(--bracket-col-w));
+  grid-template-rows: repeat(8, var(--bracket-row-h));
+  column-gap: var(--bracket-gap-x);
+  row-gap: 0;
+  position: relative;
+}
+
+.bracket-cell {
+  display: flex;
+  align-items: center;
+  justify-content: stretch;
+  position: relative;
+  min-height: 0;
+  padding: 0.15rem 0;
+  box-sizing: border-box;
+}
+
+/* Línea horizontal hacia la siguiente ronda */
+.bracket-wing--left .bracket-cell::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: calc(var(--bracket-gap-x) * -0.5);
+  width: calc(var(--bracket-gap-x) * 0.5);
+  height: 2px;
+  background: var(--bracket-line);
+  transform: translate(100%, -50%);
+  pointer-events: none;
+}
+
+.bracket-wing--right .bracket-cell::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc(var(--bracket-gap-x) * -0.5);
+  width: calc(var(--bracket-gap-x) * 0.5);
+  height: 2px;
+  background: var(--bracket-line);
+  transform: translate(-100%, -50%);
+  pointer-events: none;
+}
+
+/* Conector vertical entre parejas (misma columna) */
+.bracket-wing--left .bracket-cell--top::before,
+.bracket-wing--right .bracket-cell--top::before {
+  content: "";
+  position: absolute;
+  width: 2px;
+  background: var(--bracket-line);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bracket-wing--left .bracket-cell--top::before {
+  right: -1px;
+  top: 50%;
+  bottom: calc(var(--bracket-row-h) * -0.5);
+}
+
+.bracket-wing--left .bracket-cell--bottom::before {
+  content: "";
+  position: absolute;
+  right: -1px;
+  top: calc(var(--bracket-row-h) * -0.5);
+  bottom: 50%;
+  width: 2px;
+  background: var(--bracket-line);
+}
+
+.bracket-wing--right .bracket-cell--top::before {
+  left: -1px;
+  top: 50%;
+  bottom: calc(var(--bracket-row-h) * -0.5);
+}
+
+.bracket-wing--right .bracket-cell--bottom::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: calc(var(--bracket-row-h) * -0.5);
+  bottom: 50%;
+  width: 2px;
+  background: var(--bracket-line);
+}
+
+/* —— Centro: trofeo + final + campeón —— */
+.bracket-hub {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-rows: repeat(8, var(--bracket-row-h));
+  align-items: center;
+  justify-items: center;
+  padding: 0 1.25rem;
+  min-width: 14.5rem;
+  align-self: stretch;
+  position: relative;
+  z-index: 2;
+}
+
+.bracket-hub::before,
+.bracket-hub::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 0.85rem;
+  height: 2px;
+  background: var(--bracket-line);
+}
+
+.bracket-hub::before {
+  left: 0;
+}
+
+.bracket-hub::after {
+  right: 0;
+}
+
+.bracket-hub-title {
+  grid-row: 3 / span 2;
+  align-self: center;
+}
+
+.bracket-hub-final {
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+
+.bracket-center-title {
+  flex-shrink: 0;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  font-size: 0.85rem;
+  color: #fbbf24;
+  text-shadow: 0 8px 24px rgba(251, 191, 36, 0.2);
+  padding: 0.45rem 0.6rem;
+  border-radius: 0.75rem;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(251, 191, 36, 0.18);
+}
+
+.bracket-final-wrap {
+  width: 100%;
+  max-width: 12.5rem;
+}
+
+.bracket-final-wrap .bracket-match {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.15), rgba(234, 179, 8, 0.1));
+  border: 2px solid #fbbf24;
+  box-shadow: 0 0 16px rgba(251, 191, 36, 0.3);
+}
+
+.bracket-hub-label {
+  display: block;
+  text-align: center;
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #fbbf24;
+  margin-bottom: 0.35rem;
+}
+
+.bracket-champion {
+  margin-top: 0.5rem;
+  text-align: center;
+  padding: 0.45rem 0.5rem;
+  background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 0.5rem;
+}
+
+.bracket-champion-label {
+  display: block;
+  font-size: 0.55rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #fbbf24;
+  margin-bottom: 0.15rem;
+}
+
+.bracket-champion-name {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #fef3c7;
+  line-height: 1.2;
+}
+
+/* —— Tarjeta de partido —— */
+.bracket-match {
+  width: 100%;
+  max-height: calc(var(--bracket-row-h) - 0.3rem);
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 0.55rem;
+  overflow: hidden;
+  font-size: 0.6rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  position: relative;
+  z-index: 1;
+}
+
+.bracket-match.played {
+  border-color: rgba(34, 197, 94, 0.45);
+}
+
+.bracket-match-header {
+  background: #0f172a;
+  padding: 0.15rem 0.3rem;
+  text-align: center;
+  color: #64748b;
+  font-weight: 700;
+  font-size: 0.55rem;
+  letter-spacing: 0.03em;
+}
+
+.bracket-slot {
+  display: flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.28rem 0.35rem;
+  min-height: 2rem;
+  border-bottom: 1px solid #33415580;
+}
+
+.bracket-slot:last-of-type {
+  border-bottom: none;
+}
+
+.bracket-slot.winner {
+  background: rgba(34, 197, 94, 0.12);
+}
+
+.bracket-slot.placeholder .bracket-slot-name {
+  color: #64748b;
+  font-style: italic;
+  font-weight: 500;
+}
+
+.bracket-slot-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  color: #f1f5f9;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.58rem;
+}
+
+.bracket-slot-flag {
+  width: 1.15rem;
+  height: 0.8rem;
+  object-fit: cover;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.bracket-slot-flag--empty {
+  display: inline-block;
+  background: #334155;
+}
+
+.bracket-slot--blank {
+  justify-content: center;
+}
+
+.bracket-slot-blankline {
+  display: block;
+  width: 70%;
+  height: 1.5px;
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 999px;
+}
+
+.bracket-score {
+  text-align: center;
+  padding: 0.15rem;
+  font-weight: 800;
+  color: #22c55e;
+  background: #0f172a;
+  font-size: 0.6rem;
+}
+
+.bracket-footnote {
+  font-size: 0.625rem;
+  color: #475569;
+  text-align: center;
+  margin-top: 0.75rem;
+  line-height: 1.4;
+  padding: 0 0.5rem;
+}
+
+/* Sección de la final separada */
+.bracket-final-section {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1.5rem 1rem;
+  margin-top: 1rem;
+  background: rgba(251, 191, 36, 0.05);
+  border: 1px solid rgba(251, 191, 36, 0.15);
+  border-radius: 0.75rem;
+}
+
+.bracket-final-section .bracket-final-wrap {
+  max-width: 14rem;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --bracket-row-h: 6.5rem;
+    --bracket-col-w: 9.25rem;
+    --bracket-gap-x: 1rem;
+  }
+
+  .bracket-board {
+    min-width: 70rem;
+  }
+
+  .bracket-match {
+    font-size: 0.62rem;
+  }
+
+  .bracket-slot-name {
+    font-size: 0.6rem;
+  }
+}

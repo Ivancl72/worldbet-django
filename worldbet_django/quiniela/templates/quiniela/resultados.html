@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% load quiniela_tags %}
+{% block title %}Resultados · WORLDBET{% endblock %}
+
+{% block extra_head %}
+<style>
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .scrollbar-hide { scroll-snap-type: x mandatory; }
+  .scrollbar-hide > * { scroll-snap-align: start; flex-shrink: 0; }
+  .team-flag {
+    width: 1.75rem;
+    height: 1.25rem;
+    object-fit: cover;
+    border-radius: 2px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.4);
+    flex-shrink: 0;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<nav class="flex gap-1.5 mb-5 p-1 rounded-2xl bg-slate-800/80 border border-slate-700 overflow-x-auto scrollbar-hide" aria-label="Secciones">
+  <a href="{% url 'quiniela:dashboard' %}?panel=bet"
+     class="touch-target px-4 py-3 rounded-xl text-center text-xs font-bold uppercase tracking-wider transition flex items-center justify-center whitespace-nowrap text-slate-400 hover:bg-slate-700/50">
+    BETs
+  </a>
+  <a href="{% url 'quiniela:ranking' %}"
+     class="touch-target px-4 py-3 rounded-xl text-center text-xs font-bold uppercase tracking-wider transition flex items-center justify-center whitespace-nowrap text-slate-400 hover:bg-slate-700/50">
+    Ranking
+  </a>
+  <a href="{% url 'quiniela:dashboard' %}?panel=grupos"
+     class="touch-target px-4 py-3 rounded-xl text-center text-xs font-bold uppercase tracking-wider transition flex items-center justify-center whitespace-nowrap text-slate-400 hover:bg-slate-700/50">
+    Grupos
+  </a>
+  <a href="{% url 'quiniela:resultados' %}"
+     class="touch-target px-4 py-3 rounded-xl text-center text-xs font-bold uppercase tracking-wider transition flex items-center justify-center whitespace-nowrap nav-glow-active">
+    Resultados
+  </a>
+  <a href="{% url 'quiniela:extra_points' %}"
+     class="touch-target px-4 py-3 rounded-xl text-center text-xs font-bold uppercase tracking-wider transition flex items-center justify-center whitespace-nowrap text-slate-400 hover:bg-slate-700/50">
+    Puntos Extra
+  </a>
+  {% if user.is_staff %}
+  <a href="{% url 'quiniela:admin_panel' %}"
+     class="touch-target px-4 py-3 rounded-xl text-center text-xs font-bold uppercase tracking-wider transition flex items-center justify-center whitespace-nowrap text-slate-400 hover:bg-slate-700/50">
+    Admin
+  </a>
+  {% endif %}
+</nav>
+
+<div class="mb-5">
+  <h1 class="text-lg sm:text-xl font-bold text-white">Resultados</h1>
+  <p class="text-slate-400 text-xs sm:text-sm mt-0.5">Marcadores oficiales publicados por el admin</p>
+</div>
+
+<section class="mb-8">
+  <h2 class="text-sm font-bold text-gold uppercase tracking-wider mb-3">Fase de grupos</h2>
+  {% if grupos_por_dia %}
+    {% for dia, partidos_dia in grupos_por_dia.items %}
+      <p class="text-xs text-slate-500 font-semibold mb-2 mt-4 first:mt-0">{{ dia|date:"l d/m/Y"|capfirst }}</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {% for partido in partidos_dia %}
+        <article class="rounded-2xl bg-card border border-slate-700 p-3 sm:p-4">
+          <div class="flex items-center justify-between text-[10px] text-slate-500 mb-2">
+            <span>{{ partido.fecha_hora|date:"H:i" }}</span>
+            {% if partido.es_resultado_exacto %}
+              <span class="text-gold bg-gold/10 px-2 py-0.5 rounded-full font-bold uppercase">Estrella</span>
+            {% endif %}
+          </div>
+          <div class="flex items-center gap-2 mb-2 min-w-0">
+            <img src="{% flag_url partido.equipo_local %}" alt="" class="team-flag" loading="lazy" width="28" height="20">
+            <span class="flex-1 text-sm font-medium text-white truncate">{{ partido.equipo_local }}</span>
+            <span class="text-lg font-bold text-emerald-400 tabular-nums px-1">{{ partido.goles_local_real }}</span>
+          </div>
+          <div class="flex items-center gap-2 min-w-0">
+            <img src="{% flag_url partido.equipo_visitante %}" alt="" class="team-flag" loading="lazy" width="28" height="20">
+            <span class="flex-1 text-sm font-medium text-white truncate">{{ partido.equipo_visitante }}</span>
+            <span class="text-lg font-bold text-emerald-400 tabular-nums px-1">{{ partido.goles_visitante_real }}</span>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    {% endfor %}
+  {% else %}
+    <p class="rounded-xl bg-slate-800/50 border border-slate-700 p-6 text-center text-slate-400 text-sm">
+      Aún no hay resultados de fase de grupos publicados.
+    </p>
+  {% endif %}
+</section>
+
+{% for fase in fases_eliminatoria %}
+<section class="mb-8">
+  <h2 class="text-sm font-bold text-gold uppercase tracking-wider mb-3">{{ fase.titulo }}</h2>
+  {% if fase.partidos %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      {% for partido in fase.partidos %}
+      <article class="rounded-2xl bg-card border border-slate-700 p-3 sm:p-4">
+        <p class="text-[10px] text-slate-500 mb-2">
+          <span class="text-accent font-semibold">{{ partido.get_round_display }}</span>
+          · {{ partido.match_id }}
+        </p>
+        <div class="flex items-center gap-2 mb-2 min-w-0">
+          {% if partido.equipo_local %}
+            <img src="{% flag_url partido.equipo_local %}" alt="" class="team-flag" loading="lazy" width="28" height="20">
+          {% else %}
+            <span class="team-flag bg-slate-700/80 inline-block" aria-hidden="true"></span>
+          {% endif %}
+          <span class="flex-1 text-sm font-medium text-white truncate">{{ partido.equipo_local|default:"Por definir" }}</span>
+          <span class="text-lg font-bold text-emerald-400 tabular-nums px-1">{{ partido.goles_local_real }}</span>
+        </div>
+        <div class="flex items-center gap-2 min-w-0">
+          {% if partido.equipo_visitante %}
+            <img src="{% flag_url partido.equipo_visitante %}" alt="" class="team-flag" loading="lazy" width="28" height="20">
+          {% else %}
+            <span class="team-flag bg-slate-700/80 inline-block" aria-hidden="true"></span>
+          {% endif %}
+          <span class="flex-1 text-sm font-medium text-white truncate">{{ partido.equipo_visitante|default:"Por definir" }}</span>
+          <span class="text-lg font-bold text-emerald-400 tabular-nums px-1">{{ partido.goles_visitante_real }}</span>
+        </div>
+        {% if partido.ganador %}
+          <p class="mt-2 text-xs text-gold font-semibold">Ganador: {{ partido.ganador }}</p>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="rounded-xl bg-slate-800/50 border border-slate-700 p-6 text-center text-slate-400 text-sm">
+      Aún no hay resultados de {{ fase.titulo|lower }} publicados.
+    </p>
+  {% endif %}
+</section>
+{% endfor %}
+{% endblock %}

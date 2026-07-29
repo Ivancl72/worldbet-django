@@ -1,0 +1,7 @@
+<span class="inline-flex items-center gap-2" aria-label="WORLDBET">
+  <span class="wb-logo-trophy" role="img" aria-hidden="true">🏆</span>
+  <span class="wb-logo-text">WORLDBET</span>
+  {% if user.is_authenticated %}
+    <span class="text-xs text-slate-400 lowercase tracking-[0.16em]">{{ user.username }}</span>
+  {% endif %}
+</span>

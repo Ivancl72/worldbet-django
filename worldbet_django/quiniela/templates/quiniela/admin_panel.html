@@ -1,0 +1,480 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Panel Administración · WORLDBET{% endblock %}
+
+{% block extra_head %}
+<style>
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-hide {
+    scroll-snap-type: x mandatory;
+  }
+  .scrollbar-hide > * {
+    scroll-snap-align: start;
+    flex-shrink: 0;
+  }
+  
+  .admin-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1rem;
+  }
+  .admin-header {
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    border: 1px solid #334155;
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .admin-title {
+    color: #fbbf24;
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .section-title {
+    color: #22d3ee;
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #334155;
+  }
+  .matches-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .match-card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 0.5rem;
+    padding: 1rem;
+  }
+  .match-card.resultado-cargado {
+    border-color: #22c55e;
+    background: rgba(34, 197, 94, 0.05);
+  }
+  .match-info {
+    font-size: 0.85rem;
+    color: #94a3b8;
+    margin-bottom: 0.75rem;
+  }
+  .match-teams {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+  }
+  .team-name {
+    font-weight: 600;
+    color: #f1f5f9;
+    font-size: 0.9rem;
+  }
+  .vs {
+    color: #64748b;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .result-inputs {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .result-input {
+    width: 60px;
+    padding: 0.5rem;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 0.375rem;
+    color: #f1f5f9;
+    font-size: 0.9rem;
+    text-align: center;
+  }
+  .result-input:focus {
+    outline: none;
+    border-color: #22d3ee;
+  }
+  .badge-estrella {
+    background: #fbbf24;
+    color: #0f172a;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 0.2rem 0.5rem;
+    border-radius: 999px;
+    text-transform: uppercase;
+  }
+  .badge-round {
+    background: #22d3ee;
+    color: #0f172a;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 0.2rem 0.5rem;
+    border-radius: 999px;
+    text-transform: uppercase;
+  }
+  .btn-save {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: white;
+    border: none;
+    padding: 0.75rem 2rem;
+    border-radius: 0.5rem;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-save:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+  }
+  .back-link {
+    display: inline-block;
+    color: #94a3b8;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+  }
+  .back-link:hover {
+    color: #22d3ee;
+  }
+
+  /* Mobile responsive styles */
+  @media (max-width: 640px) {
+    .admin-container {
+      padding: 0.75rem;
+    }
+    .admin-header {
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+    .admin-title {
+      font-size: 1.25rem;
+    }
+    .matches-grid {
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .match-card {
+      padding: 0.875rem;
+    }
+    .match-teams {
+      flex-direction: column;
+      gap: 0.5rem;
+      align-items: flex-start;
+    }
+    .team-name {
+      font-size: 0.95rem;
+    }
+    .result-inputs {
+      width: 100%;
+      justify-content: center;
+    }
+    .result-input {
+      width: 70px;
+      padding: 0.6rem;
+      font-size: 1rem;
+    }
+    .section-title {
+      font-size: 1rem;
+    }
+    .btn-save {
+      width: 100%;
+      padding: 1rem;
+      font-size: 1rem;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- BETs | RANKING | GRUPOS | RESULTADOS | ADMIN -->
+<nav class="flex gap-1.5 mb-5 p-1 rounded-2xl bg-slate-800/80 border border-slate-700 overflow-x-auto scrollbar-hide" aria-label="Secciones">
+  <a href="{% url 'quiniela:dashboard' %}?panel=bet"
+     class="touch-target px-4 py-3 rounded-xl text-center text-xs font-bold uppercase tracking-wider transition flex items-center justify-center whitespace-nowrap text-slate-400 hover:bg-slate-700/50">
+    BETs
+  </a>
+  <a href="{% url 'quiniela:ranking' %}"
+     class="touch-target px-4 py-3 rounded-xl text-center text-xs font-bold uppercase tracking-wider transition flex items-center justify-center whitespace-nowrap text-slate-400 hover:bg-slate-700/50">
+    Ranking
+  </a>
+  <a href="{% url 'quiniela:dashboard' %}?panel=grupos"
+     class="touch-target px-4 py-3 rounded-xl text-center text-xs font-bold uppercase tracking-wider transition flex items-center justify-center whitespace-nowrap text-slate-400 hover:bg-slate-700/50">
+    Grupos
+  </a>
+  <a href="{% url 'quiniela:resultados' %}"
+     class="touch-target px-4 py-3 rounded-xl text-center text-xs font-bold uppercase tracking-wider transition flex items-center justify-center whitespace-nowrap text-slate-400 hover:bg-slate-700/50">
+    Resultados
+  </a>
+  <a href="{% url 'quiniela:extra_points' %}"
+     class="touch-target px-4 py-3 rounded-xl text-center text-xs font-bold uppercase tracking-wider transition flex items-center justify-center whitespace-nowrap text-slate-400 hover:bg-slate-700/50">
+    Puntos Extra
+  </a>
+  <a href="{% url 'quiniela:admin_panel' %}"
+     class="touch-target px-4 py-3 rounded-xl text-center text-xs font-bold uppercase tracking-wider transition flex items-center justify-center whitespace-nowrap nav-glow-active-amber">
+    Admin
+  </a>
+</nav>
+
+<div class="admin-container">
+  <a href="{% url 'quiniela:dashboard' %}" class="back-link">← Volver al Dashboard</a>
+  
+  <div class="admin-header">
+    <h1 class="admin-title">Panel de Administración</h1>
+    <p style="color: #94a3b8; margin-top: 0.5rem; font-size: 0.9rem;">
+      Ingresar resultados de partidos (1x2 y resultado exacto)
+    </p>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+    
+    <!-- Fase de Grupos -->
+    <h2 class="section-title">Fase de Grupos</h2>
+    <!-- Partidos por día -->
+    {% for dia, partidos_dia in grupos.items %}
+    <details style="margin-bottom: 1.5rem;" {% if forloop.first %}open{% endif %}>
+      <summary style="cursor: pointer; padding: 1rem; background: #0f172a; border: 1px solid #334155; border-radius: 0.5rem; color: #fbbf24; font-weight: 700; display: flex; justify-content: space-between; align-items: center;">
+        <span>{{ dia|date:"d/m/Y" }} - {{ partidos_dia|length }} partidos</span>
+        <span style="font-size: 1.5rem;">▼</span>
+      </summary>
+      <div style="padding: 1rem; margin-top: 0.5rem;">
+        <div class="matches-grid">
+          {% for partido in partidos_dia %}
+          <div class="match-card {% if partido.resultado_cargado %}resultado-cargado{% endif %}">
+            <div class="match-info">
+              {{ partido.fecha_hora|date:"H:i" }}
+              {% if partido.es_resultado_exacto %}
+                <span class="badge-estrella">Estrella</span>
+              {% endif %}
+            </div>
+            <div class="match-teams">
+              <span class="team-name">{{ partido.equipo_local }}</span>
+              <span class="vs">VS</span>
+              <span class="team-name">{{ partido.equipo_visitante }}</span>
+            </div>
+            <div class="result-inputs">
+              <input 
+                type="number" 
+                name="goles_local_{{ partido.id }}" 
+                class="result-input" 
+                min="0" 
+                max="20" 
+                placeholder="0"
+                value="{{ partido.goles_local_real|default:'' }}"
+              >
+              <span style="color: #64748b;">-</span>
+              <input 
+                type="number" 
+                name="goles_visitante_{{ partido.id }}" 
+                class="result-input" 
+                min="0" 
+                max="20" 
+                placeholder="0"
+                value="{{ partido.goles_visitante_real|default:'' }}"
+              >
+            </div>
+            {% if partido.signo_real %}
+            <div style="margin-top: 0.5rem; font-size: 0.8rem; color: #22c55e; font-weight: 700;">
+              Signo: {{ partido.get_signo_real_display }}
+            </div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        <div style="text-align: center; margin-top: 1rem;">
+          <button type="submit" name="dia_guardar" value="{{ dia|date:'Y-m-d' }}" class="btn-save">Guardar Resultados del Día</button>
+        </div>
+      </div>
+    </details>
+    {% endfor %}
+
+    <!-- 16avos de Final -->
+    <h2 class="section-title">16avos de Final</h2>
+    <div style="background: #1e293b; border: 1px solid #334155; border-radius: 0.5rem; padding: 2rem; margin-bottom: 2rem; text-align: center; color: #94a3b8;">
+      <p>Próximamente: Los partidos de 16avos se organizarán por días aquí.</p>
+    </div>
+
+    <!-- Octavos de Final -->
+    <h2 class="section-title">Octavos de Final</h2>
+    <div style="background: #1e293b; border: 1px solid #334155; border-radius: 0.5rem; padding: 2rem; margin-bottom: 2rem; text-align: center; color: #94a3b8;">
+      <p>Próximamente: Los partidos de octavos se organizarán por días aquí.</p>
+    </div>
+
+    <!-- Cuartos de Final -->
+    <h2 class="section-title">Cuartos de Final</h2>
+    <div style="background: #1e293b; border: 1px solid #334155; border-radius: 0.5rem; padding: 2rem; margin-bottom: 2rem; text-align: center; color: #94a3b8;">
+      <p>Próximamente: Los partidos de cuartos se organizarán por días aquí.</p>
+    </div>
+
+    <!-- Semifinales -->
+    <h2 class="section-title">Semifinales</h2>
+    <div style="background: #1e293b; border: 1px solid #334155; border-radius: 0.5rem; padding: 2rem; margin-bottom: 2rem; text-align: center; color: #94a3b8;">
+      <p>Próximamente: Los partidos de semifinales se organizarán por días aquí.</p>
+    </div>
+
+    <!-- Final -->
+    <h2 class="section-title">Final</h2>
+    <div style="background: #1e293b; border: 1px solid #334155; border-radius: 0.5rem; padding: 2rem; margin-bottom: 2rem; text-align: center; color: #94a3b8;">
+      <p>Próximamente: El partido de final se organizará aquí.</p>
+    </div>
+
+    <h2 class="section-title">Partidos Eliminatorios</h2>
+    <div class="matches-grid">
+      {% for elim in eliminatorias %}
+      <div class="match-card {% if elim.resultado_cargado %}resultado-cargado{% endif %}">
+        <div class="match-info">
+          <span class="badge-round">{{ elim.get_round_display }}</span>
+          <span style="margin-left: 0.5rem;">{{ elim.match_id }}</span>
+        </div>
+        <div class="match-teams">
+          <span class="team-name">{{ elim.equipo_local|default:"TBD" }}</span>
+          <span class="vs">VS</span>
+          <span class="team-name">{{ elim.equipo_visitante|default:"TBD" }}</span>
+        </div>
+        <div class="result-inputs">
+          <input 
+            type="number" 
+            name="goles_local_ko_{{ elim.id }}" 
+            class="result-input" 
+            min="0" 
+            max="20" 
+            placeholder="0"
+            value="{{ elim.goles_local_real|default:'' }}"
+          >
+          <span style="color: #64748b;">-</span>
+          <input 
+            type="number" 
+            name="goles_visitante_ko_{{ elim.id }}" 
+            class="result-input" 
+            min="0" 
+            max="20" 
+            placeholder="0"
+            value="{{ elim.goles_visitante_real|default:'' }}"
+          >
+        </div>
+        {% if elim.ganador %}
+        <div style="margin-top: 0.5rem; font-size: 0.8rem; color: #fbbf24; font-weight: 700;">
+          Ganador: {{ elim.ganador }}
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+
+    <h2 class="section-title">Puntos Extra</h2>
+    <div style="background: #1e293b; border: 1px solid #334155; border-radius: 0.5rem; padding: 1.5rem; margin-bottom: 2rem;">
+      <!-- Mejor Jugador -->
+      <details style="margin-bottom: 1rem;">
+        <summary style="cursor: pointer; padding: 1rem; background: #0f172a; border-radius: 0.375rem; color: #fbbf24; font-weight: 700; display: flex; justify-content: space-between; align-items: center;">
+          Mejor Jugador del Mundial
+          <span style="font-size: 1.5rem;">▼</span>
+        </summary>
+        <div style="padding: 1rem; margin-top: 0.5rem;">
+          <label style="display: block; margin-bottom: 0.5rem; color: #94a3b8;">Selecciona el mejor jugador:</label>
+          <select name="mejor_jugador" style="width: 100%; padding: 0.75rem; background: #0f172a; border: 1px solid #334155; border-radius: 0.375rem; color: #f1f5f9;">
+            <option value="">-- Seleccionar --</option>
+            {% for jugador in mejor_jugador_options %}
+              <option value="{{ jugador }}" {% if ganadores_extra.mejor_jugador == jugador %}selected{% endif %}>{{ jugador }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </details>
+
+      <!-- Mejor Jugador Joven -->
+      <details style="margin-bottom: 1rem;">
+        <summary style="cursor: pointer; padding: 1rem; background: #0f172a; border-radius: 0.375rem; color: #fbbf24; font-weight: 700; display: flex; justify-content: space-between; align-items: center;">
+          Mejor Jugador Joven del Mundial
+          <span style="font-size: 1.5rem;">▼</span>
+        </summary>
+        <div style="padding: 1rem; margin-top: 0.5rem;">
+          <label style="display: block; margin-bottom: 0.5rem; color: #94a3b8;">Selecciona el mejor jugador joven:</label>
+          <select name="mejor_jugador_joven" style="width: 100%; padding: 0.75rem; background: #0f172a; border: 1px solid #334155; border-radius: 0.375rem; color: #f1f5f9;">
+            <option value="">-- Seleccionar --</option>
+            {% for jugador in mejor_jugador_joven_options %}
+              <option value="{{ jugador }}" {% if ganadores_extra.mejor_jugador_joven == jugador %}selected{% endif %}>{{ jugador }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </details>
+
+      <!-- Semifinalistas -->
+      <details style="margin-bottom: 1rem;">
+        <summary style="cursor: pointer; padding: 1rem; background: #0f172a; border-radius: 0.375rem; color: #fbbf24; font-weight: 700; display: flex; justify-content: space-between; align-items: center;">
+          Semifinalistas (máximo 4)
+          <span style="font-size: 1.5rem;">▼</span>
+        </summary>
+        <div style="padding: 1rem; margin-top: 0.5rem;">
+          <label style="display: block; margin-bottom: 0.5rem; color: #94a3b8;">Selecciona hasta 4 semifinalistas:</label>
+          <div style="max-height: 200px; overflow-y: auto; border: 1px solid #334155; border-radius: 0.375rem; padding: 0.5rem; background: #0f172a;">
+            {% for equipo in equipos_options %}
+              <label style="display: flex; align-items: center; padding: 0.5rem; color: #f1f5f9; cursor: pointer;">
+                <input type="checkbox" name="semifinalistas" value="{{ equipo }}" {% if equipo in ganadores_extra.semifinalistas %}checked{% endif %} style="margin-right: 0.75rem;">
+                {{ equipo }}
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+      </details>
+
+      <!-- Finalistas -->
+      <details style="margin-bottom: 1rem;">
+        <summary style="cursor: pointer; padding: 1rem; background: #0f172a; border-radius: 0.375rem; color: #fbbf24; font-weight: 700; display: flex; justify-content: space-between; align-items: center;">
+          Finalistas (máximo 2)
+          <span style="font-size: 1.5rem;">▼</span>
+        </summary>
+        <div style="padding: 1rem; margin-top: 0.5rem;">
+          <label style="display: block; margin-bottom: 0.5rem; color: #94a3b8;">Selecciona hasta 2 finalistas:</label>
+          <div style="max-height: 200px; overflow-y: auto; border: 1px solid #334155; border-radius: 0.375rem; padding: 0.5rem; background: #0f172a;">
+            {% for equipo in equipos_options %}
+              <label style="display: flex; align-items: center; padding: 0.5rem; color: #f1f5f9; cursor: pointer;">
+                <input type="checkbox" name="finalistas" value="{{ equipo }}" {% if equipo in ganadores_extra.finalistas %}checked{% endif %} style="margin-right: 0.75rem;">
+                {{ equipo }}
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+      </details>
+
+      <!-- Ganador del Mundial -->
+      <details style="margin-bottom: 1rem;">
+        <summary style="cursor: pointer; padding: 1rem; background: #0f172a; border-radius: 0.375rem; color: #fbbf24; font-weight: 700; display: flex; justify-content: space-between; align-items: center;">
+          Ganador del Mundial
+          <span style="font-size: 1.5rem;">▼</span>
+        </summary>
+        <div style="padding: 1rem; margin-top: 0.5rem;">
+          <label style="display: block; margin-bottom: 0.5rem; color: #94a3b8;">Selecciona el campeón del mundial:</label>
+          <select name="ganador_mundial" style="width: 100%; padding: 0.75rem; background: #0f172a; border: 1px solid #334155; border-radius: 0.375rem; color: #f1f5f9;">
+            <option value="">-- Seleccionar --</option>
+            {% for equipo in equipos_options %}
+              <option value="{{ equipo }}" {% if ganadores_extra.ganador_mundial == equipo %}selected{% endif %}>{{ equipo }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </details>
+
+      <div style="text-align: center; margin-top: 1rem;">
+        <button type="submit" name="guardar_puntos_extra" value="true" class="btn-save">Guardar Puntos Extra</button>
+      </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 2rem;">
+      <button type="submit" class="btn-save">Guardar Resultados</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

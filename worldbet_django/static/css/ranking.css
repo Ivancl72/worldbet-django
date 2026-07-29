@@ -1,0 +1,212 @@
+/* Ranking: podium (top 3), premio tier (4–10), lista estándar (11+) */
+
+.ranking-podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1rem 0.5rem 0;
+  margin-bottom: 1.25rem;
+}
+
+@media (min-width: 400px) {
+  .ranking-podium {
+    gap: 0.75rem;
+    padding: 1.25rem 0.75rem 0;
+  }
+}
+
+.ranking-podium-slot {
+  flex: 1;
+  min-width: 0;
+  max-width: 7.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.ranking-podium-slot--first {
+  max-width: 8.5rem;
+}
+
+.ranking-podium-avatar {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.75rem;
+  color: #0f172a;
+  flex-shrink: 0;
+  margin-bottom: 0.35rem;
+  position: relative;
+  z-index: 1;
+}
+
+.ranking-podium-slot--first .ranking-podium-avatar {
+  width: 3.25rem;
+  height: 3.25rem;
+  font-size: 0.8125rem;
+  box-shadow: 0 0 24px rgba(251, 191, 36, 0.45);
+}
+
+.ranking-podium-medal {
+  font-size: 1.125rem;
+  line-height: 1;
+  margin-bottom: 0.25rem;
+}
+
+.ranking-podium-slot--first .ranking-podium-medal {
+  font-size: 1.375rem;
+}
+
+.ranking-podium-name {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: #f8fafc;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 0.125rem;
+}
+
+.ranking-podium-slot--first .ranking-podium-name {
+  font-size: 0.75rem;
+}
+
+.ranking-podium-you {
+  font-size: 0.625rem;
+  color: #22d3ee;
+  margin-top: 0.125rem;
+}
+
+.ranking-podium-points {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #22d3ee;
+  font-variant-numeric: tabular-nums;
+  margin-top: 0.125rem;
+}
+
+.ranking-podium-slot--first .ranking-podium-points {
+  font-size: 1.125rem;
+}
+
+.ranking-podium-pedestal {
+  width: 100%;
+  margin-top: 0.5rem;
+  border-radius: 0.5rem 0.5rem 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.25rem;
+  color: rgba(15, 23, 42, 0.85);
+}
+
+.ranking-podium-slot--second .ranking-podium-pedestal {
+  height: 3.25rem;
+  background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 55%, #64748b 100%);
+  box-shadow: 0 -2px 12px rgba(148, 163, 184, 0.25);
+}
+
+.ranking-podium-slot--first .ranking-podium-pedestal {
+  height: 4.25rem;
+  background: linear-gradient(180deg, #fde68a 0%, #fbbf24 45%, #d97706 100%);
+  box-shadow: 0 -4px 20px rgba(251, 191, 36, 0.35);
+}
+
+.ranking-podium-slot--third .ranking-podium-pedestal {
+  height: 2.5rem;
+  background: linear-gradient(180deg, #fdba74 0%, #d97706 50%, #9a3412 100%);
+  box-shadow: 0 -2px 12px rgba(217, 119, 6, 0.25);
+}
+
+.ranking-podium-slot--gold .ranking-podium-avatar {
+  background: #fbbf24;
+}
+
+.ranking-podium-slot--silver .ranking-podium-avatar {
+  background: #cbd5e1;
+}
+
+.ranking-podium-slot--bronze .ranking-podium-avatar {
+  background: #b45309;
+  color: #fef3c7;
+}
+
+.ranking-podium-slot--self {
+  outline: 2px solid rgba(34, 211, 238, 0.55);
+  outline-offset: 3px;
+  border-radius: 0.75rem;
+}
+
+/* Zona premio (4–10) */
+.ranking-premio-section {
+  border-radius: 1rem;
+  border: 1px solid rgba(34, 211, 238, 0.2);
+  background: linear-gradient(
+    135deg,
+    rgba(34, 211, 238, 0.06) 0%,
+    rgba(30, 41, 59, 0.5) 100%
+  );
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+
+.ranking-premio-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem;
+  border-bottom: 1px solid rgba(34, 211, 238, 0.15);
+  background: rgba(15, 23, 42, 0.35);
+}
+
+.ranking-premio-badge {
+  font-size: 0.625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #22d3ee;
+  background: rgba(34, 211, 238, 0.12);
+  border: 1px solid rgba(34, 211, 238, 0.25);
+  padding: 0.2rem 0.5rem;
+  border-radius: 9999px;
+}
+
+.ranking-premio-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  min-height: 3.75rem;
+  border-bottom: 1px solid rgba(51, 65, 85, 0.6);
+}
+
+.ranking-premio-row:last-child {
+  border-bottom: none;
+}
+
+.ranking-premio-row--self {
+  background: rgba(34, 211, 238, 0.08);
+  box-shadow: inset 3px 0 0 #22d3ee;
+}
+
+.ranking-premio-pos {
+  width: 1.75rem;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.9375rem;
+  color: #67e8f9;
+  flex-shrink: 0;
+}
+
+.ranking-list-section .ranking-row--self {
+  background: rgba(34, 211, 238, 0.06);
+  box-shadow: inset 3px 0 0 rgba(34, 211, 238, 0.6);
+}

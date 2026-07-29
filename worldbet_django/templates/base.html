@@ -1,0 +1,128 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>{% block title %}WORLDBET{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="{% static 'css/mobile.css' %}">
+  <link rel="stylesheet" href="{% static 'css/bet-animation.css' %}">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            pitch: '#0f172a',
+            card: '#1e293b',
+            accent: '#22d3ee',
+            gold: '#fbbf24',
+            bet: '#22c55e',
+          },
+          fontFamily: {
+            display: ['system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    .signo-btn:has(input:checked) {
+      border-color: #22d3ee;
+      background: rgba(34, 211, 238, 0.15);
+      color: #67e8f9;
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.25);
+    }
+
+    /* Efecto de luz verde para navegación activa */
+    .nav-glow-active {
+      color: #22d3ee;
+      text-shadow: 0 0 10px rgba(34, 211, 238, 0.6),
+                   0 0 20px rgba(34, 211, 238, 0.4),
+                   0 0 30px rgba(34, 211, 238, 0.2);
+      animation: glowPulse 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes glowPulse {
+      0% {
+        text-shadow: 0 0 10px rgba(34, 211, 238, 0.6),
+                     0 0 20px rgba(34, 211, 238, 0.4),
+                     0 0 30px rgba(34, 211, 238, 0.2);
+      }
+      100% {
+        text-shadow: 0 0 15px rgba(34, 211, 238, 0.8),
+                     0 0 25px rgba(34, 211, 238, 0.5),
+                     0 0 35px rgba(34, 211, 238, 0.3);
+      }
+    }
+
+    /* Efecto de luz ámbar para admin activo */
+    .nav-glow-active-amber {
+      color: #fbbf24;
+      text-shadow: 0 0 10px rgba(251, 191, 36, 0.6),
+                   0 0 20px rgba(251, 191, 36, 0.4),
+                   0 0 30px rgba(251, 191, 36, 0.2);
+      animation: glowPulseAmber 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes glowPulseAmber {
+      0% {
+        text-shadow: 0 0 10px rgba(251, 191, 36, 0.6),
+                     0 0 20px rgba(251, 191, 36, 0.4),
+                     0 0 30px rgba(251, 191, 36, 0.2);
+      }
+      100% {
+        text-shadow: 0 0 15px rgba(251, 191, 36, 0.8),
+                     0 0 25px rgba(251, 191, 36, 0.5),
+                     0 0 35px rgba(251, 191, 36, 0.3);
+      }
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-full bg-pitch text-slate-100 font-display antialiased dark">
+  <div class="min-h-full flex flex-col">
+    {% if user.is_authenticated %}
+    <header class="sticky top-0 z-40 border-b border-slate-700/80 bg-pitch/95 backdrop-blur pt-safe">
+      <div class="max-w-lg mx-auto px-4 py-2.5">
+        <!-- Logo y salir -->
+        <nav class="flex items-center justify-between">
+          <a href="{% url 'quiniela:dashboard' %}" class="touch-target flex items-center">
+            {% include "includes/worldbet_logo.html" %}
+          </a>
+          <form method="post" action="{% url 'quiniela:logout' %}" class="inline">
+            {% csrf_token %}
+            <button type="submit" class="touch-target px-3 py-2 rounded-lg text-slate-400 hover:bg-slate-700/50 active:text-rose-400 text-sm">
+              Salir
+            </button>
+          </form>
+        </nav>
+      </div>
+    </header>
+    {% endif %}
+
+    <main class="flex-1 w-full max-w-lg mx-auto px-3 sm:px-4 py-4 sm:py-6 {% if user.is_authenticated %}pb-nav-mobile{% endif %}">
+      {% if messages %}
+      <div class="space-y-2 mb-4">
+        {% for message in messages %}
+        <div class="rounded-xl px-4 py-3 text-sm {% if message.tags == 'success' %}bg-emerald-500/20 text-emerald-300 border border-emerald-500/30{% elif message.tags == 'error' %}bg-rose-500/20 text-rose-300 border border-rose-500/30{% else %}bg-slate-700/50 text-slate-200{% endif %}">
+          {{ message }}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="hidden md:block py-3 text-center text-xs text-slate-500">
+      WORLDBET · Mundial 2026
+    </footer>
+  </div>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,161 @@
+/* Móvil primero: safe areas, touch targets, sin zoom en inputs iOS */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --nav-bottom-h: 4.25rem;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  padding-bottom: var(--safe-bottom);
+  overscroll-behavior-y: none;
+}
+
+/* Evita zoom automático en iPhone al enfocar inputs */
+input,
+select,
+textarea,
+button {
+  font-size: 16px;
+}
+
+@media (min-width: 768px) {
+  input,
+  select,
+  textarea,
+  button {
+    font-size: inherit;
+  }
+}
+
+.pt-safe {
+  padding-top: max(0.75rem, var(--safe-top));
+}
+
+.pb-safe {
+  padding-bottom: max(0.75rem, var(--safe-bottom));
+}
+
+.pb-nav-mobile {
+  padding-bottom: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .pb-nav-mobile {
+    padding-bottom: 1.5rem;
+  }
+}
+
+.team-flag {
+  width: 1.75rem;
+  height: 1.25rem;
+  object-fit: cover;
+  border-radius: 2px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  flex-shrink: 0;
+}
+
+/* Scroll horizontal suave (días) */
+.scroll-days {
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.scroll-days::-webkit-scrollbar {
+  display: none;
+}
+.scroll-day-item {
+  scroll-snap-align: start;
+}
+
+/* Botones táctiles mínimo 44px */
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.signo-btn-mobile {
+  min-height: 3.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.score-input-mobile {
+  width: 4.25rem;
+  height: 3.5rem;
+  font-size: 1.75rem;
+  font-weight: 700;
+  text-align: center;
+  border-radius: 0.75rem;
+}
+
+/* Partido: en móvil nombres en columna */
+@media (max-width: 380px) {
+  .match-teams-row {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .match-teams-row .team-block {
+    justify-content: center !important;
+    width: 100%;
+  }
+}
+
+/* Mejoras para el accordion de partidos en móvil */
+.match-accordion {
+  position: relative;
+  z-index: 1;
+}
+
+.match-accordion[open] {
+  z-index: 10;
+}
+
+/* Asegurar que el contenido del accordion no se corte */
+.match-accordion > div {
+  overflow: visible;
+}
+
+/* Mejorar los botones de signo (1X2) en móvil */
+.signo-btn-mobile {
+  min-height: 3.5rem;
+  min-width: 3.5rem;
+  font-size: 1.5rem;
+  padding: 0.5rem;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Aumentar el espacio entre los botones de signo */
+@media (max-width: 640px) {
+  .grid-cols-3 {
+    gap: 0.75rem;
+  }
+}
+
+/* Barra guardar flotante sobre nav inferior */
+.btn-save-floating {
+  position: fixed;
+  left: 1rem;
+  right: 1rem;
+  z-index: 45;
+  bottom: calc(var(--nav-bottom-h) + var(--safe-bottom) + 0.5rem);
+  max-width: 32rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (min-width: 768px) {
+  .btn-save-floating {
+    position: sticky;
+    bottom: 1rem;
+    left: auto;
+    right: auto;
+  }
+}

@@ -1,0 +1,69 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>WORLDBET · Mundial 2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="{% static 'css/mobile.css' %}">
+  <link rel="stylesheet" href="{% static 'css/bet-animation.css' %}">
+  <style>
+    html, body {
+      height: 100%;
+      height: -webkit-fill-available;
+      margin: 0;
+      overflow: hidden;
+    }
+    #portada-video {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(
+        to bottom,
+        rgba(15, 23, 42, 0.4) 0%,
+        rgba(15, 23, 42, 0.6) 40%,
+        rgba(15, 23, 42, 0.95) 100%
+      );
+    }
+    .content {
+      position: relative;
+      z-index: 2;
+      min-height: 100%;
+      min-height: -webkit-fill-available;
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-white font-sans antialiased">
+  <video id="portada-video" autoplay muted loop playsinline webkit-playsinline>
+    <source src="{% static 'videos/portada.mp4' %}" type="video/mp4">
+  </video>
+  <div class="overlay" aria-hidden="true"></div>
+
+  <div class="content flex flex-col justify-end max-w-lg mx-auto w-full px-5 pb-safe pt-safe"
+       style="padding-bottom: max(2rem, env(safe-area-inset-bottom)); padding-top: max(1rem, env(safe-area-inset-top));">
+    <div class="flex-1 flex flex-col justify-center text-center py-8">
+      <p class="text-5xl sm:text-6xl font-extrabold tracking-tight text-white">WORLDBET</p>
+      <p class="text-2xl sm:text-3xl font-semibold tracking-tight text-emerald-400/90 mt-3">Mundial 2026</p>
+    </div>
+
+    <div class="space-y-3 w-full">
+      <a href="{% url 'quiniela:login' %}"
+         class="btn-bet touch-target block w-full min-h-[3.25rem] py-4 rounded-2xl text-center text-lg active:scale-[0.98] transition">
+        ENTRAR
+      </a>
+    </div>
+  </div>
+</body>
+</html>

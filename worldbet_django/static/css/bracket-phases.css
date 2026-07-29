@@ -1,0 +1,161 @@
+/* Estilos para las fases del cuadro eliminatorias */
+
+.fase-container {
+  padding: 1rem;
+  background: rgba(30, 41, 59, 0.5);
+  border: 1px solid rgba(51, 65, 85, 0.5);
+  border-radius: 1rem;
+}
+
+.fase-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+.fase-matches-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.fase-match-card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+  transition: all 0.2s ease;
+}
+
+.fase-match-card:hover {
+  border-color: #22d3ee;
+  box-shadow: 0 4px 12px rgba(34, 211, 238, 0.15);
+}
+
+.fase-winner {
+  margin-top: 0.75rem;
+  padding: 0.5rem;
+  background: rgba(34, 197, 94, 0.1);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  border-radius: 0.5rem;
+  text-align: center;
+}
+
+.fase-winner-label {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #22c55e;
+  margin-bottom: 0.25rem;
+}
+
+.fase-winner-name {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #4ade80;
+}
+
+/* Diseño especial para la FINAL */
+.fase-final {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.15), rgba(234, 179, 8, 0.08));
+  border: 2px solid rgba(251, 191, 36, 0.4);
+  box-shadow: 0 0 30px rgba(251, 191, 36, 0.2);
+  padding: 1.5rem;
+}
+
+.fase-final .fase-title {
+  font-size: 1.75rem;
+  color: #fbbf24;
+  text-shadow: 0 0 20px rgba(251, 191, 36, 0.4);
+  margin-bottom: 1.5rem;
+}
+
+.fase-final .fase-matches-grid {
+  grid-template-columns: 1fr;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.final-card {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(234, 179, 8, 0.12));
+  border: 3px solid #fbbf24;
+  border-radius: 1rem;
+  padding: 1.25rem;
+  box-shadow: 0 8px 32px rgba(251, 191, 36, 0.3);
+  animation: finalGlow 3s ease-in-out infinite alternate;
+}
+
+@keyframes finalGlow {
+  0% {
+    box-shadow: 0 8px 32px rgba(251, 191, 36, 0.3);
+  }
+  100% {
+    box-shadow: 0 8px 40px rgba(251, 191, 36, 0.5);
+  }
+}
+
+.final-card .bracket-match {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.25), rgba(234, 179, 8, 0.15));
+  border: 2px solid #fbbf24;
+  box-shadow: 0 0 20px rgba(251, 191, 36, 0.4);
+}
+
+.final-card .fase-winner {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(234, 179, 8, 0.15));
+  border: 2px solid #fbbf24;
+  margin-top: 1rem;
+  padding: 0.75rem;
+}
+
+.final-card .fase-winner-label {
+  color: #fbbf24;
+  font-size: 0.75rem;
+}
+
+.final-card .fase-winner-name {
+  color: #fef3c7;
+  font-size: 1.1rem;
+  text-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+}
+
+/* Responsive para móvil */
+@media (max-width: 640px) {
+  .fase-container {
+    padding: 0.75rem;
+  }
+
+  .fase-title {
+    font-size: 1.1rem;
+  }
+
+  .fase-matches-grid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .fase-match-card {
+    padding: 0.625rem;
+  }
+
+  .fase-final {
+    padding: 1rem;
+  }
+
+  .fase-final .fase-title {
+    font-size: 1.5rem;
+  }
+
+  .final-card {
+    padding: 1rem;
+  }
+
+  .final-card .fase-winner-name {
+    font-size: 1rem;
+  }
+}

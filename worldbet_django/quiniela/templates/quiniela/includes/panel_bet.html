@@ -1,0 +1,169 @@
+{% load quiniela_tags %}
+
+{% if es_roulette %}
+  {% include "quiniela/includes/panel_roulette.html" %}
+{% else %}
+<div class="mb-3">
+  <h1 class="text-lg font-bold text-white">Mis BETs</h1>
+  <p class="text-slate-400 text-xs mt-0.5">Completa todos los partidos del día activo</p>
+</div>
+
+{% if dias_nav %}
+<nav class="scroll-days flex gap-2 overflow-x-auto pb-2 mb-4 -mx-1 px-1" aria-label="Días">
+  {% for d in dias_nav %}
+  <a href="?panel=bet&dia={{ d.query }}"
+     class="scroll-day-item flex-shrink-0 min-w-[5.5rem] px-3 py-2.5 rounded-2xl text-xs font-medium transition touch-target
+            {% if d.activo %}ring-2 ring-accent ring-offset-2 ring-offset-pitch {% endif %}
+            {% if d.es_roulette %}
+              {% if d.estado == 'activo' %}bg-red-500 text-white{% else %}bg-red-900/50 text-red-300{% endif %}
+            {% else %}
+              {% if d.estado == 'activo' %}nav-activo{% elif d.estado == 'bloqueado' %}nav-bloqueado{% else %}nav-cerrado{% endif %}
+            {% endif %}">
+    <span class="block font-semibold">{{ d.label }}</span>
+    <span class="block text-[10px] opacity-85 mt-1 leading-tight">{{ d.estado_label }}</span>
+  </a>
+  {% endfor %}
+</nav>
+
+{% if dia_activo and tarjetas %}
+<div class="mb-4 rounded-xl p-3 sm:p-4
+  {% if estado_vista == 'activo' %}bg-emerald-500/10 border border-emerald-500/30
+  {% elif estado_vista == 'bloqueado' %}bg-slate-800/80 border border-dashed border-slate-600
+  {% else %}bg-slate-800/50 border border-slate-700{% endif %}">
+  <h2 class="text-sm font-semibold leading-snug {% if estado_vista == 'activo' %}text-emerald-300{% else %}text-slate-400{% endif %}">
+    {{ dia_activo_label }}
+  </h2>
+  <p class="text-xs mt-1 {% if estado_vista == 'activo' %}text-emerald-400/90{% else %}text-slate-500{% endif %}">
+    {{ estado_vista_label }}
+    {% if puede_apostar %} · {{ pronosticados }}/{{ total_dia }} listos{% endif %}
+  </p>
+  {% if estado_vista == 'bloqueado' %}
+  <p class="text-xs text-slate-500 mt-2 leading-relaxed">Vista previa: las apuestas se abren cuando el admin publique todos los resultados de las jornadas anteriores.</p>
+  {% elif estado_vista == 'cerrado' %}
+  <p class="text-xs text-slate-500 mt-2">Jornada cerrada. Solo consulta.</p>
+  {% elif dia_completo %}
+  <div class="rounded-2xl bg-emerald-500/10 border border-emerald-500/30 p-4 mt-2 text-sm text-emerald-100">
+    <strong>Apuesta realizada.</strong> Ya no puedes modificar los resultados de este día.
+  </div>
+  {% endif %}
+</div>
+
+{% if puede_apostar %}
+<form method="post" class="space-y-3 pb-28 sm:pb-24" id="form-pronosticos" novalidate>
+  {% csrf_token %}
+{% else %}
+<div class="space-y-3">
+{% endif %}
+
+  {% for item in tarjetas %}
+  {% with partido=item.partido %}
+  <details class="match-accordion rounded-2xl bg-card border overflow-hidden
+    {% if not item.puede_editar %}locked border-slate-700/60{% else %}border-slate-700{% endif %}"
+    {% if item.abierto_por_defecto or item.tiene_pronostico %}open{% endif %}>
+    <summary class="flex items-start gap-2 px-3 py-4 sm:px-4 min-h-[4.5rem] {% if item.puede_editar %}active:bg-slate-800/50{% endif %}">
+      <span class="chevron text-slate-400 transition-transform flex-shrink-0 text-xs mt-1">▼</span>
+      <div class="flex-1 min-w-0">
+        <!-- Móvil: equipos apilados -->
+        <div class="match-teams-row flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-1">
+          <div class="team-block flex items-center gap-2 min-w-0">
+            <img src="{{ item.flag_local }}" alt="" class="team-flag w-7 h-5" loading="lazy" width="28" height="20">
+            <span class="text-sm font-semibold text-white leading-tight">{{ partido.equipo_local }}</span>
+          </div>
+          <span class="text-slate-500 text-[10px] font-medium text-center sm:px-1">VS</span>
+          <div class="team-block flex items-center gap-2 min-w-0">
+            <img src="{{ item.flag_visitante }}" alt="" class="team-flag w-7 h-5" loading="lazy" width="28" height="20">
+            <span class="text-sm font-semibold text-white leading-tight">{{ partido.equipo_visitante }}</span>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-2">
+          {{ partido.fecha_hora|time:"H:i" }}
+          {% if partido.es_resultado_exacto %} · <span class="text-gold">Estrella</span>{% else %} · 1X2{% endif %}
+          {% if item.tiene_pronostico %} · <span class="text-emerald-400">OK</span>{% endif %}
+        </p>
+      </div>
+    </summary>
+
+    <div class="px-3 pb-5 sm:px-4 border-t border-slate-700/80 pt-4 {% if partido.es_resultado_exacto %}star-panel mx-2 rounded-xl bg-slate-800/40{% endif %}">
+      {% if partido.es_resultado_exacto %}
+      <div class="flex items-center justify-center gap-4 sm:gap-6">
+        <div class="text-center">
+          <label class="text-xs text-slate-400 block mb-2">Local</label>
+          <input type="number" name="goles_local_{{ partido.id }}" min="0" max="20" inputmode="numeric" pattern="[0-9]*"
+                 value="{{ item.goles_local }}" {% if item.puede_editar %}required{% else %}disabled readonly{% endif %}
+                 class="score-input-mobile bg-slate-900 border-2 border-gold/50 text-white focus:border-gold outline-none disabled:opacity-50">
+        </div>
+        <span class="text-3xl font-bold text-gold self-end pb-2">—</span>
+        <div class="text-center">
+          <label class="text-xs text-slate-400 block mb-2">Visitante</label>
+          <input type="number" name="goles_visitante_{{ partido.id }}" min="0" max="20" inputmode="numeric" pattern="[0-9]*"
+                 value="{{ item.goles_visitante }}" {% if item.puede_editar %}required{% else %}disabled readonly{% endif %}
+                 class="score-input-mobile bg-slate-900 border-2 border-gold/50 text-white focus:border-gold outline-none disabled:opacity-50">
+        </div>
+      </div>
+      {% else %}
+      <div class="grid grid-cols-3 gap-3 sm:gap-3 max-w-sm mx-auto">
+        <label class="signo-btn signo-btn-mobile rounded-xl border-2 border-slate-600 font-bold text-2xl {% if item.puede_editar %}cursor-pointer active:scale-95{% endif %}">
+          <input type="radio" name="signo_{{ partido.id }}" value="1" class="sr-only"
+                 {% if item.signo == '1' %}checked{% endif %}
+                 {% if item.puede_editar %}required{% else %}disabled{% endif %}>1
+        </label>
+        <label class="signo-btn signo-btn-mobile rounded-xl border-2 border-slate-600 font-bold text-2xl {% if item.puede_editar %}cursor-pointer active:scale-95{% endif %}">
+          <input type="radio" name="signo_{{ partido.id }}" value="X" class="sr-only"
+                 {% if item.signo == 'X' %}checked{% endif %}
+                 {% if item.puede_editar %}required{% else %}disabled{% endif %}>X
+        </label>
+        <label class="signo-btn signo-btn-mobile rounded-xl border-2 border-slate-600 font-bold text-2xl {% if item.puede_editar %}cursor-pointer active:scale-95{% endif %}">
+          <input type="radio" name="signo_{{ partido.id }}" value="2" class="sr-only"
+                 {% if item.signo == '2' %}checked{% endif %}
+                 {% if item.puede_editar %}required{% else %}disabled{% endif %}>2
+        </label>
+      </div>
+      {% endif %}
+    </div>
+  </details>
+  {% endwith %}
+  {% endfor %}
+
+  {% if puede_apostar %}
+  <p id="error-completo" class="hidden rounded-xl bg-rose-500/20 border border-rose-500/40 p-4 text-sm text-rose-200">
+    Completa <strong>todos</strong> los partidos antes de guardar.
+  </p>
+
+  <button type="submit" id="btn-bet"
+          class="btn-save-floating btn-bet touch-target py-4 rounded-2xl text-base sm:text-lg active:scale-[0.98] transition">
+    BET
+  </button>
+</form>
+
+<!-- Animación BET → ¡SUERTE! -->
+<div id="bet-overlay" class="bet-overlay" aria-hidden="true" aria-live="polite">
+  <div class="bet-overlay-inner">
+    <div class="bet-overlay-ring"></div>
+    <div class="bet-confetti" aria-hidden="true">
+      <span style="left:15%;top:20%;background:#22c55e;animation-delay:.1s"></span>
+      <span style="left:80%;top:25%;background:#fbbf24;animation-delay:.2s"></span>
+      <span style="left:50%;top:15%;background:#22d3ee;animation-delay:.15s"></span>
+      <span style="left:25%;top:30%;background:#fbbf24;animation-delay:.25s"></span>
+      <span style="left:70%;top:18%;background:#4ade80;animation-delay:.05s"></span>
+    </div>
+    <div class="bet-text-phase bet-text-bet">
+      BET
+      <span class="bet-text-sub">REALIZADA</span>
+    </div>
+    <div class="bet-text-luck">¡SUERTE!</div>
+  </div>
+</div>
+{% else %}
+</div>
+{% endif %}
+
+{% elif dia_activo %}
+<p class="text-slate-400 text-sm text-center py-8">No hay partidos este día.</p>
+{% endif %}
+
+{% else %}
+<div class="rounded-2xl bg-card border border-slate-700 p-8 text-center text-slate-400 text-sm">
+  <p>No hay partidos cargados.</p>
+</div>
+{% endif %}
+{% endif %}

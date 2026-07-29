@@ -1,0 +1,204 @@
+/* Overlay animación BET → ¡SUERTE! */
+.bet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, visibility 0.35s;
+  padding: env(safe-area-inset-top) 1.5rem env(safe-area-inset-bottom);
+}
+
+.bet-overlay.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.bet-overlay-inner {
+  text-align: center;
+  position: relative;
+  width: 100%;
+  max-width: 20rem;
+}
+
+.bet-overlay-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8rem;
+  height: 8rem;
+  margin: -4rem 0 0 -4rem;
+  border-radius: 50%;
+  border: 2px solid rgba(34, 197, 94, 0.35);
+  animation: betRingPulse 1.2s ease-out infinite;
+}
+
+.bet-overlay.is-luck .bet-overlay-ring {
+  border-color: rgba(251, 191, 36, 0.45);
+  animation: luckRingPulse 1s ease-out infinite;
+}
+
+.bet-text-phase {
+  position: relative;
+  z-index: 1;
+}
+
+.bet-text-bet {
+  font-size: clamp(1.75rem, 8vw, 2.25rem);
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  color: #22c55e;
+  text-shadow: 0 0 40px rgba(34, 197, 94, 0.55);
+  opacity: 0;
+  transform: scale(0.6) translateY(12px);
+}
+
+.bet-overlay.is-active .bet-text-bet {
+  animation: betReveal 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.bet-overlay.is-luck .bet-text-bet {
+  animation: betFadeOut 0.4s ease forwards;
+}
+
+.bet-text-sub {
+  display: block;
+  font-size: 0.7rem;
+  letter-spacing: 0.35em;
+  color: rgba(34, 197, 94, 0.85);
+  margin-top: 0.35rem;
+  opacity: 0;
+}
+
+.bet-overlay.is-active .bet-text-sub {
+  animation: betReveal 0.5s 0.15s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.bet-overlay.is-luck .bet-text-sub {
+  animation: betFadeOut 0.35s ease forwards;
+}
+
+.bet-text-luck {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%) scale(0.5);
+  font-size: clamp(2rem, 10vw, 2.75rem);
+  font-weight: 900;
+  color: #fbbf24;
+  text-shadow: 0 0 50px rgba(251, 191, 36, 0.6);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bet-overlay.is-luck .bet-text-luck {
+  animation: luckReveal 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.bet-confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.bet-confetti span {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  opacity: 0;
+}
+
+.bet-overlay.is-luck .bet-confetti span {
+  animation: confettiFall 1.2s ease-out forwards;
+}
+
+@keyframes betReveal {
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes betFadeOut {
+  to {
+    opacity: 0;
+    transform: scale(0.85) translateY(-8px);
+  }
+}
+
+@keyframes luckReveal {
+  to {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+}
+
+@keyframes betRingPulse {
+  0% { transform: scale(0.8); opacity: 0.8; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+
+@keyframes luckRingPulse {
+  0% { transform: scale(0.9); opacity: 0.9; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+@keyframes confettiFall {
+  0% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(120px) rotate(360deg);
+  }
+}
+
+/* Botón BET */
+.btn-bet {
+  background: linear-gradient(135deg, #16a34a 0%, #22c55e 50%, #4ade80 100%);
+  color: #052e16;
+  font-weight: 900;
+  letter-spacing: 0.25em;
+  box-shadow: 0 8px 32px rgba(34, 197, 94, 0.45);
+  border: 1px solid rgba(134, 239, 172, 0.4);
+}
+
+.btn-bet:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn-bet:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Logo WORLDBET */
+.wb-logo-trophy {
+  font-size: 1.35rem;
+  line-height: 1;
+  filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.5));
+}
+
+.wb-logo-text {
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  font-size: 1rem;
+  background: linear-gradient(90deg, #4ade80, #fbbf24);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (min-width: 640px) {
+  .wb-logo-text { font-size: 1.125rem; }
+}

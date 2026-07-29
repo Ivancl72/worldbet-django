@@ -1,0 +1,188 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/roulette.css' %}">
+
+<div class="mb-3">
+  <h1 class="text-lg font-bold text-white">🎰 Roulette Day</h1>
+  <p class="text-slate-400 text-xs mt-0.5">Gira la ruleta y prueba tu suerte (opcional)</p>
+</div>
+
+{% if not puede_apostar and not roulette_result %}
+<div class="rounded-2xl bg-slate-800/80 border border-dashed border-slate-600 p-6 text-center">
+  <div class="text-6xl mb-4">🔒</div>
+  <h2 class="text-2xl font-bold text-slate-400 mb-2">Roulette Day bloqueado</h2>
+  <p class="text-slate-500 text-sm">Esta ruleta estará disponible el {{ fecha_ruleta|date:"d/m/Y" }}</p>
+</div>
+{% elif roulette_result %}
+<div class="rounded-2xl bg-slate-800/50 border border-slate-700 p-6 text-center">
+  <div class="text-6xl mb-4">
+    {% if roulette_result.puntos > 0 %}
+      🎉
+    {% elif roulette_result.puntos < 0 %}
+      😢
+    {% else %}
+      😐
+    {% endif %}
+  </div>
+  <h2 class="text-2xl font-bold mb-2
+    {% if roulette_result.puntos > 0 %}text-emerald-400{% elif roulette_result.puntos < 0 %}text-rose-400{% else %}text-slate-400{% endif %}">
+    {% if roulette_result.puntos > 0 %}+{% endif %}{{ roulette_result.puntos }} puntos
+  </h2>
+  <p class="text-slate-400 text-sm">Ya has girado la ruleta para este día</p>
+  <p class="text-slate-500 text-xs mt-2">Girado el {{ roulette_result.fecha_giro|date:"d/m/Y H:i" }}</p>
+</div>
+{% else %}
+<div class="rounded-2xl bg-slate-800/50 border border-slate-700 p-6">
+  <div class="roulette-container mb-6">
+    <div class="roulette-wrapper">
+      <div class="roulette-pointer"></div>
+      <div class="roulette-wheel" id="rouletteWheel"></div>
+    </div>
+  </div>
+
+  <div class="roulette-legend mb-6">
+    <div class="grid grid-cols-5 gap-2 text-center">
+      <div class="legend-item">
+        <div class="legend-color" style="background: #22c55e;"></div>
+        <span class="legend-text">+2</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color" style="background: #3b82f6;"></div>
+        <span class="legend-text">+1</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color" style="background: #64748b;"></div>
+        <span class="legend-text">0</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color" style="background: #f97316;"></div>
+        <span class="legend-text">-1</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color" style="background: #ef4444;"></div>
+        <span class="legend-text">-2</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-center space-y-4">
+    <p class="text-slate-400 text-sm">
+      Gira la ruleta para ganar o perder puntos. Es completamente opcional.
+    </p>
+    <div class="flex gap-3 justify-center">
+      <button type="button" id="spinButton" class="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-white font-bold text-sm hover:from-emerald-600 hover:to-cyan-600 transition-all transform hover:scale-105 shadow-lg shadow-emerald-500/25">
+        🎰 Girar Ruleta
+      </button>
+      <button type="button" id="skipButton" class="px-6 py-3 rounded-xl bg-slate-700 text-slate-300 font-bold text-sm hover:bg-slate-600 transition-all">
+        Saltar
+      </button>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<input type="hidden" id="fechaRuleta" value="{% if fecha_ruleta %}{{ fecha_ruleta.isoformat }}{% else %}{% endif %}">
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const spinButton = document.getElementById('spinButton');
+  const skipButton = document.getElementById('skipButton');
+  const wheel = document.getElementById('rouletteWheel');
+  const fechaRuletaInput = document.getElementById('fechaRuleta');
+
+  if (!spinButton || !wheel) return;
+
+  const segments = [
+    { value: 2, color: '#22c55e' },
+    { value: 1, color: '#3b82f6' },
+    { value: 0, color: '#64748b' },
+    { value: -1, color: '#f97316' },
+    { value: -2, color: '#ef4444' }
+  ];
+
+  let isSpinning = false;
+
+  spinButton.addEventListener('click', async function() {
+    if (isSpinning) return;
+    isSpinning = true;
+    spinButton.disabled = true;
+    spinButton.textContent = '🎰 Girando...';
+
+    // Girar la ruleta
+    const randomSegment = Math.floor(Math.random() * segments.length);
+    const segmentAngle = 360 / segments.length;
+    const targetRotation = 360 * 5 + (randomSegment * segmentAngle) + (segmentAngle / 2);
+
+    wheel.classList.add('spinning');
+    wheel.style.transition = 'transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99)';
+    wheel.style.transform = `rotate(${targetRotation}deg)`;
+
+    // Esperar a que termine la animación
+    await new Promise(resolve => setTimeout(resolve, 4000));
+
+    // Enviar resultado al servidor
+    try {
+      const fechaRuleta = fechaRuletaInput.value;
+      console.log('fechaRuleta value:', fechaRuleta);
+      console.log('fechaRuletaInput:', fechaRuletaInput);
+      const formData = new FormData();
+      formData.append('puntos', segments[randomSegment].value);
+      formData.append('fecha_ruleta', fechaRuleta);
+      const res = await fetch('{% url "quiniela:roulette_spin" %}', {
+        method: 'POST',
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest',
+          'X-CSRFToken': getCookie('csrftoken'),
+        },
+        body: formData,
+        credentials: 'same-origin',
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        if (data.ok) {
+          // Recargar la página para mostrar el resultado
+          window.location.href = '{% url "quiniela:dashboard" %}?panel=bet&dia=roulette-' + fechaRuleta;
+        } else {
+          alert(data.error || 'Error al girar la ruleta');
+          isSpinning = false;
+          spinButton.disabled = false;
+          spinButton.textContent = '🎰 Girar Ruleta';
+          wheel.style.transition = 'none';
+          wheel.style.transform = 'rotate(0deg)';
+          wheel.classList.remove('spinning');
+        }
+      } else {
+        throw new Error('Error de red');
+      }
+    } catch (err) {
+      alert('Error de conexión. Inténtalo de nuevo.');
+      isSpinning = false;
+      spinButton.disabled = false;
+      spinButton.textContent = '🎰 Girar Ruleta';
+      wheel.style.transition = 'none';
+      wheel.style.transform = 'rotate(0deg)';
+      wheel.classList.remove('spinning');
+    }
+  });
+
+  skipButton.addEventListener('click', function() {
+    window.location.href = '{% url "quiniela:dashboard" %}?panel=bet';
+  });
+
+  // Función para obtener el CSRF token
+  function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+      const cookies = document.cookie.split(';');
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+});
+</script>

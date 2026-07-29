@@ -1,0 +1,368 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Puntos Extra - Quiniela Mundial{% endblock %}
+
+{% block extra_head %}
+<style>
+  .accordion-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease-out;
+  }
+  .accordion-content.open {
+    max-height: 2000px;
+  }
+  .accordion-chevron {
+    transition: transform 0.3s ease;
+  }
+  .accordion-chevron.open {
+    transform: rotate(180deg);
+  }
+  
+  /* Custom checkbox/radio styling without animation */
+  .custom-checkbox, .custom-radio {
+    position: relative;
+    padding-left: 6.5rem;
+  }
+  
+  .custom-checkbox input, .custom-radio input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+  }
+  
+  .checkmark {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 1.25rem;
+    width: 1.25rem;
+    background-color: #334155;
+    border: 2px solid #475569;
+    border-radius: 0.375rem;
+  }
+  
+  .custom-radio .checkmark {
+    border-radius: 50%;
+  }
+  
+  .custom-checkbox input:checked ~ .checkmark,
+  .custom-radio input:checked ~ .checkmark {
+    background-color: #10b981;
+    border-color: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+  }
+  
+  .checkmark::after {
+    content: '';
+    position: absolute;
+    display: none;
+    left: 0.375rem;
+    top: 0.125rem;
+    width: 0.375rem;
+    height: 0.75rem;
+    border: solid white;
+    border-width: 0 0.15rem 0.15rem 0;
+    transform: rotate(45deg);
+  }
+  
+  .custom-checkbox input:checked ~ .checkmark::after {
+    display: block;
+  }
+  
+  .custom-radio input:checked ~ .checkmark::after {
+    display: none;
+  }
+
+  /* Navigation menu styles */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-hide {
+    scroll-snap-type: x mandatory;
+  }
+  .scrollbar-hide > * {
+    scroll-snap-align: start;
+    flex-shrink: 0;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900">
+  <div class="max-w-4xl mx-auto px-4 py-8">
+    <!-- Navigation Menu -->
+    <nav class="sticky top-24 z-30 flex gap-1.5 mb-5 p-1 rounded-2xl bg-slate-900/95 border border-slate-700 overflow-x-auto scrollbar-hide backdrop-blur" aria-label="Secciones">
+      <a href="{% url 'quiniela:dashboard' %}"
+         class="touch-target px-4 py-3 rounded-xl text-center text-xs font-bold uppercase tracking-wider transition flex items-center justify-center whitespace-nowrap text-slate-400 hover:bg-slate-700/50">
+        BETs
+      </a>
+      <a href="{% url 'quiniela:ranking' %}"
+         class="touch-target px-4 py-3 rounded-xl text-center text-xs font-bold uppercase tracking-wider transition flex items-center justify-center whitespace-nowrap text-slate-400 hover:bg-slate-700/50">
+        Ranking
+      </a>
+      <a href="{% url 'quiniela:dashboard' %}?panel=grupos"
+         class="touch-target px-4 py-3 rounded-xl text-center text-xs font-bold uppercase tracking-wider transition flex items-center justify-center whitespace-nowrap text-slate-400 hover:bg-slate-700/50">
+        Grupos
+      </a>
+      <a href="{% url 'quiniela:resultados' %}"
+         class="touch-target px-4 py-3 rounded-xl text-center text-xs font-bold uppercase tracking-wider transition flex items-center justify-center whitespace-nowrap text-slate-400 hover:bg-slate-700/50">
+        Resultados
+      </a>
+      <a href="{% url 'quiniela:extra_points' %}"
+         class="touch-target px-4 py-3 rounded-xl text-center text-xs font-bold uppercase tracking-wider transition flex items-center justify-center whitespace-nowrap nav-glow-active-amber">
+        Puntos Extra
+      </a>
+      {% if user.is_staff %}
+      <a href="{% url 'quiniela:admin_panel' %}"
+         class="touch-target px-4 py-3 rounded-xl text-center text-xs font-bold uppercase tracking-wider transition flex items-center justify-center whitespace-nowrap text-slate-400 hover:bg-slate-700/50">
+        Admin
+      </a>
+      {% endif %}
+    </nav>
+
+    <div class="mb-6">
+      <h1 class="text-3xl font-bold text-white mb-2">🏆 Puntos Extra</h1>
+      <p class="text-slate-400">Acierta las predicciones para ganar puntos extra.</p>
+    </div>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="mb-4 rounded-xl p-4 {% if message.tags == 'success' %}bg-emerald-500/20 border border-emerald-500/50 text-emerald-300{% else %}bg-rose-500/20 border border-rose-500/50 text-rose-300{% endif %}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    {% if extra_points_closed %}
+      <div class="mb-6 rounded-2xl border border-rose-300/40 bg-rose-200/40 p-4 text-rose-900">
+        <p class="font-semibold">Último día para las predicciones: 11 de junio.</p>
+        <p class="text-sm text-rose-900/80 mt-1">El plazo ha terminado y ya no puedes apostar a los puntos extra.</p>
+      </div>
+    {% else %}
+      <div class="mb-6 rounded-2xl border border-rose-300/40 bg-rose-200/40 p-4 text-rose-900">
+        <p class="font-semibold">Último día para las predicciones: 11 de junio.</p>
+        <p class="text-sm text-rose-900/80 mt-1">Después de esa fecha no podrás apostar a los puntos extra.</p>
+      </div>
+    {% endif %}
+
+    {% if allow_extra_points %}
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+
+      <!-- Mejor Jugador -->
+      <details class="rounded-2xl bg-slate-800/50 border border-slate-700 overflow-hidden">
+        <summary class="cursor-pointer p-6 flex items-center justify-between hover:bg-slate-700/30 transition">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">⭐</span>
+            <h2 class="text-xl font-bold text-white">Mejor Jugador del Mundial</h2>
+          </div>
+          <span class="accordion-chevron text-slate-400">▼</span>
+        </summary>
+        <div class="accordion-content px-6 pb-6">
+          <p class="text-slate-400 text-sm mb-4">
+            Selecciona quién crees que será el mejor jugador del mundial.
+            <span class="text-emerald-400 font-semibold">+{{ puntos_extra_acierto }} puntos</span> si aciertas.
+          </p>
+          
+          <div class="space-y-2 max-h-96 overflow-y-auto pr-2">
+            {% for jugador in mejor_jugador_options %}
+              <label class="custom-radio flex items-center gap-6 w-full p-3 rounded-xl hover:bg-slate-700/50 cursor-pointer transition
+                {% if prediction and prediction.mejor_jugador == jugador %}bg-emerald-500/20 border border-emerald-500/50{% else %}bg-slate-700/30 border border-slate-600{% endif %}">
+                <input type="radio" name="mejor_jugador" value="{{ jugador }}"
+                  {% if prediction and prediction.mejor_jugador == jugador %}checked{% endif %}>
+                <span class="checkmark"></span>
+                <span class="text-slate-200 ml-auto text-right">{{ jugador }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+      </details>
+
+      <!-- Mejor Jugador Joven -->
+      <details class="rounded-2xl bg-slate-800/50 border border-slate-700 overflow-hidden">
+        <summary class="cursor-pointer p-6 flex items-center justify-between hover:bg-slate-700/30 transition">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">🌟</span>
+            <h2 class="text-xl font-bold text-white">Mejor Jugador Joven</h2>
+          </div>
+          <span class="accordion-chevron text-slate-400">▼</span>
+        </summary>
+        <div class="accordion-content px-6 pb-6">
+          <p class="text-slate-400 text-sm mb-4">
+            Selecciona quién crees que será el mejor jugador joven del mundial.
+            <span class="text-emerald-400 font-semibold">+{{ puntos_extra_acierto }} puntos</span> si aciertas.
+          </p>
+          
+          <div class="space-y-2 max-h-64 overflow-y-auto pr-2">
+            {% for jugador in mejor_jugador_joven_options %}
+              <label class="custom-radio flex items-center gap-6 w-full p-3 rounded-xl hover:bg-slate-700/50 cursor-pointer transition
+                {% if prediction and prediction.mejor_jugador_joven == jugador %}bg-emerald-500/20 border border-emerald-500/50{% else %}bg-slate-700/30 border border-slate-600{% endif %}">
+                <input type="radio" name="mejor_jugador_joven" value="{{ jugador }}"
+                  {% if prediction and prediction.mejor_jugador_joven == jugador %}checked{% endif %}>
+                <span class="checkmark"></span>
+                <span class="text-slate-200 ml-auto text-right">{{ jugador }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+      </details>
+
+      <!-- Semifinalistas -->
+      <details class="rounded-2xl bg-slate-800/50 border border-slate-700 overflow-hidden">
+        <summary class="cursor-pointer p-6 flex items-center justify-between hover:bg-slate-700/30 transition">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">🏅</span>
+            <h2 class="text-xl font-bold text-white">Equipos Semifinalistas</h2>
+          </div>
+          <span class="accordion-chevron text-slate-400">▼</span>
+        </summary>
+        <div class="accordion-content px-6 pb-6">
+          <p class="text-slate-400 text-sm mb-4">
+            Selecciona hasta 4 equipos que crees que llegarán a semifinales.
+            <span class="text-emerald-400 font-semibold">+{{ puntos_equipo_acierto }} puntos</span> por cada acierto.
+          </p>
+          
+          <div class="space-y-2 max-h-96 overflow-y-auto pr-2">
+            {% for equipo in equipos_options %}
+              <label class="custom-checkbox flex items-center gap-6 w-full p-3 rounded-xl hover:bg-slate-700/50 cursor-pointer transition
+                {% if prediction and equipo in prediction.semifinalistas %}bg-emerald-500/20 border border-emerald-500/50{% else %}bg-slate-700/30 border border-slate-600{% endif %}">
+                <input type="checkbox" name="semifinalistas" value="{{ equipo }}"
+                  {% if prediction and equipo in prediction.semifinalistas %}checked{% endif %}>
+                <span class="checkmark"></span>
+                <span class="text-slate-200 ml-auto text-right">{{ equipo }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+      </details>
+
+      <!-- Finalistas -->
+      <details class="rounded-2xl bg-slate-800/50 border border-slate-700 overflow-hidden">
+        <summary class="cursor-pointer p-6 flex items-center justify-between hover:bg-slate-700/30 transition">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">🥇</span>
+            <h2 class="text-xl font-bold text-white">Finalistas</h2>
+          </div>
+          <span class="accordion-chevron text-slate-400">▼</span>
+        </summary>
+        <div class="accordion-content px-6 pb-6">
+          <p class="text-slate-400 text-sm mb-4">
+            Selecciona hasta 2 equipos que crees que llegarán a la final.
+            <span class="text-emerald-400 font-semibold">+{{ puntos_equipo_acierto }} puntos</span> por cada acierto.
+          </p>
+          
+          <div class="space-y-2 max-h-64 overflow-y-auto pr-2">
+            {% for equipo in equipos_options %}
+              <label class="custom-checkbox flex items-center gap-6 w-full p-3 rounded-xl hover:bg-slate-700/50 cursor-pointer transition
+                {% if prediction and equipo in prediction.finalistas %}bg-emerald-500/20 border border-emerald-500/50{% else %}bg-slate-700/30 border border-slate-600{% endif %}">
+                <input type="checkbox" name="finalistas" value="{{ equipo }}"
+                  {% if prediction and equipo in prediction.finalistas %}checked{% endif %}>
+                <span class="checkmark"></span>
+                <span class="text-slate-200 ml-auto text-right">{{ equipo }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+      </details>
+
+      <!-- Ganador del Mundial -->
+      <details class="rounded-2xl bg-slate-800/50 border border-slate-700 overflow-hidden">
+        <summary class="cursor-pointer p-6 flex items-center justify-between hover:bg-slate-700/30 transition">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">🏆</span>
+            <h2 class="text-xl font-bold text-white">Ganador del Mundial</h2>
+          </div>
+          <span class="accordion-chevron text-slate-400">▼</span>
+        </summary>
+        <div class="accordion-content px-6 pb-6">
+          <p class="text-slate-400 text-sm mb-4">
+            Selecciona quién crees que será el campeón del mundial.
+            <span class="text-emerald-400 font-semibold">+{{ puntos_ganador_acierto }} puntos</span> si aciertas.
+          </p>
+          
+          <div class="space-y-2 max-h-96 overflow-y-auto pr-2">
+            {% for equipo in equipos_options %}
+              <label class="custom-radio flex items-center gap-6 w-full p-3 rounded-xl hover:bg-slate-700/50 cursor-pointer transition
+                {% if prediction and prediction.ganador_mundial == equipo %}bg-emerald-500/20 border border-emerald-500/50{% else %}bg-slate-700/30 border border-slate-600{% endif %}">
+                <input type="radio" name="ganador_mundial" value="{{ equipo }}"
+                  {% if prediction and prediction.ganador_mundial == equipo %}checked{% endif %}>
+                <span class="checkmark"></span>
+                <span class="text-slate-200 ml-auto text-right">{{ equipo }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+      </details>
+
+      <!-- Botón de envío -->
+      <div class="flex justify-center pt-4">
+        <button type="submit" class="px-8 py-4 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-white font-bold text-lg hover:from-emerald-600 hover:to-cyan-600 transition-all transform hover:scale-105 shadow-lg shadow-emerald-500/25">
+          💾 Guardar Predicciones
+        </button>
+      </div>
+    </form>
+    {% endif %}
+
+    <!-- Información de predicciones actuales -->
+    {% if prediction %}
+    <div class="mt-8 rounded-[2.25rem] bg-slate-900/80 border border-emerald-500/10 p-6 shadow-xl shadow-emerald-500/10">
+      <div class="mb-5">
+        <h3 class="text-2xl font-extrabold text-white">Tus predicciones</h3>
+        <p class="text-sm text-slate-400 mt-1">Estas son tus selecciones actuales de puntos extra.</p>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div class="rounded-3xl border border-slate-700/70 bg-slate-800/80 p-5 shadow-inner shadow-slate-950/30">
+          <p class="text-xs uppercase tracking-[0.24em] text-slate-400 mb-2">Mejor Jugador</p>
+          <p class="text-lg font-semibold text-emerald-300">{{ prediction.mejor_jugador|default:"No seleccionado" }}</p>
+        </div>
+        <div class="rounded-3xl border border-slate-700/70 bg-slate-800/80 p-5 shadow-inner shadow-slate-950/30">
+          <p class="text-xs uppercase tracking-[0.24em] text-slate-400 mb-2">Mejor Joven</p>
+          <p class="text-lg font-semibold text-emerald-300">{{ prediction.mejor_jugador_joven|default:"No seleccionado" }}</p>
+        </div>
+        <div class="rounded-3xl border border-slate-700/70 bg-slate-800/80 p-5 shadow-inner shadow-slate-950/30">
+          <p class="text-xs uppercase tracking-[0.24em] text-slate-400 mb-2">Semifinalistas</p>
+          <p class="text-lg font-semibold text-emerald-300">{{ prediction.semifinalistas|join:", "|default:"Ninguno" }}</p>
+        </div>
+        <div class="rounded-3xl border border-slate-700/70 bg-slate-800/80 p-5 shadow-inner shadow-slate-950/30">
+          <p class="text-xs uppercase tracking-[0.24em] text-slate-400 mb-2">Finalistas</p>
+          <p class="text-lg font-semibold text-emerald-300">{{ prediction.finalistas|join:", "|default:"Ninguno" }}</p>
+        </div>
+        <div class="sm:col-span-2 rounded-3xl border border-slate-700/70 bg-slate-800/80 p-5 shadow-inner shadow-slate-950/30">
+          <p class="text-xs uppercase tracking-[0.24em] text-slate-400 mb-2">Ganador del Mundial</p>
+          <p class="text-lg font-semibold text-emerald-300">{{ prediction.ganador_mundial|default:"No seleccionado" }}</p>
+        </div>
+      </div>
+      <div class="mt-5 text-right text-slate-500 text-sm">
+        Guardado el {{ prediction.fecha_prediccion|date:"d/m/Y H:i" }}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('details').forEach(detail => {
+  detail.addEventListener('toggle', function() {
+    const chevron = this.querySelector('.accordion-chevron');
+    const content = this.querySelector('.accordion-content');
+    if (this.open) {
+      chevron.classList.add('open');
+      content.classList.add('open');
+    } else {
+      chevron.classList.remove('open');
+      content.classList.remove('open');
+    }
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Entrar · WORLDBET{% endblock %}
+
+{% block content %}
+<div class="text-center mb-6 sm:mb-8 pt-2">
+  <a href="{% url 'quiniela:portada' %}" class="inline-flex touch-target items-center justify-center mb-4 active:opacity-80">
+    {% include "includes/worldbet_logo.html" %}
+  </a>
+  <h1 class="text-xl sm:text-2xl font-bold text-white mt-2">Iniciar sesión</h1>
+  <p class="text-slate-400 mt-1 text-sm">Tu cuenta la crea el administrador</p>
+</div>
+
+<div class="rounded-2xl bg-card border border-slate-700 p-5 sm:p-6 shadow-xl">
+  <form method="post" class="space-y-4">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+    <div class="text-rose-400 text-sm">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div>
+      <label for="id_username" class="block text-sm text-slate-400 mb-1.5">Usuario</label>
+      <input type="text" name="username" id="id_username" required autofocus autocomplete="username"
+             enterkeyhint="next"
+             class="w-full rounded-xl bg-slate-800 border border-slate-600 px-4 py-3.5 sm:py-3 text-white text-base focus:border-accent focus:ring-1 focus:ring-accent outline-none"
+             value="{{ form.username.value|default:'' }}">
+    </div>
+    <div>
+      <label for="id_password" class="block text-sm text-slate-400 mb-1.5">Contraseña</label>
+      <input type="password" name="password" id="id_password" required autocomplete="current-password"
+             enterkeyhint="go"
+             class="w-full rounded-xl bg-slate-800 border border-slate-600 px-4 py-3.5 sm:py-3 text-white text-base focus:border-accent focus:ring-1 focus:ring-accent outline-none">
+    </div>
+
+    <button type="submit"
+            class="touch-target w-full min-h-[3rem] py-3.5 rounded-xl bg-accent text-pitch font-bold text-base active:scale-[0.98] transition">
+      Entrar
+    </button>
+  </form>
+
+  <p class="text-center text-sm text-slate-500 mt-6">
+    <a href="{% url 'quiniela:portada' %}" class="text-accent py-2 inline-block touch-target">Volver a la portada</a>
+  </p>
+</div>
+{% endblock %}

@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% load quiniela_tags %}
+{% block title %}Mis apuestas · WORLDBET{% endblock %}
+
+{% block extra_head %}
+<style>
+  .match-accordion > summary { list-style: none; -webkit-tap-highlight-color: transparent; }
+  .match-accordion > summary::-webkit-details-marker { display: none; }
+  .match-accordion[open] .chevron { transform: rotate(180deg); }
+  .match-accordion.locked { opacity: 0.55; filter: grayscale(0.35); }
+  .match-accordion.locked > summary { cursor: default; }
+  .signo-btn:has(input:disabled) { cursor: not-allowed; opacity: 0.6; }
+  .star-panel {
+    border: 2px solid #fbbf24;
+    box-shadow: 0 0 24px rgba(251, 191, 36, 0.12);
+  }
+  .team-flag {
+    width: 1.75rem;
+    height: 1.25rem;
+    object-fit: cover;
+    border-radius: 2px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.4);
+    flex-shrink: 0;
+  }
+  .nav-activo { background: #22d3ee; color: #0f172a; }
+  .nav-cerrado { background: #334155; color: #94a3b8; }
+  .nav-bloqueado { background: #1e293b; color: #64748b; border: 1px dashed #475569; }
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-hide {
+    scroll-snap-type: x mandatory;
+  }
+  .scrollbar-hide > * {
+    scroll-snap-align: start;
+    flex-shrink: 0;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- BETs | RANKING | GRUPOS | RESULTADOS | ADMIN -->
+<nav class="flex gap-1.5 mb-5 p-1 rounded-2xl bg-slate-800/80 border border-slate-700 overflow-x-auto scrollbar-hide" aria-label="Secciones">
+  <a href="?panel=bet{% if dia_activo %}&dia={{ dia_activo|date:"Y-m-d" }}{% endif %}"
+     class="touch-target px-4 py-3 rounded-xl text-center text-xs font-bold uppercase tracking-wider transition flex items-center justify-center whitespace-nowrap
+            {% if panel == 'bet' %}nav-glow-active{% else %}text-slate-400 hover:bg-slate-700/50{% endif %}">
+    BETs
+  </a>
+  <a href="{% url 'quiniela:ranking' %}"
+     class="touch-target px-4 py-3 rounded-xl text-center text-xs font-bold uppercase tracking-wider transition flex items-center justify-center whitespace-nowrap
+            {% if request.resolver_match.url_name == 'ranking' %}nav-glow-active{% else %}text-slate-400 hover:bg-slate-700/50{% endif %}">
+    Ranking
+  </a>
+  <a href="?panel=grupos"
+     class="touch-target px-4 py-3 rounded-xl text-center text-xs font-bold uppercase tracking-wider transition flex items-center justify-center whitespace-nowrap
+            {% if panel == 'grupos' %}nav-glow-active{% else %}text-slate-400 hover:bg-slate-700/50{% endif %}">
+    Grupos
+  </a>
+  <a href="{% url 'quiniela:resultados' %}"
+     class="touch-target px-4 py-3 rounded-xl text-center text-xs font-bold uppercase tracking-wider transition flex items-center justify-center whitespace-nowrap text-slate-400 hover:bg-slate-700/50">
+    Resultados
+  </a>
+  <a href="{% url 'quiniela:extra_points' %}"
+     class="touch-target px-4 py-3 rounded-xl text-center text-xs font-bold uppercase tracking-wider transition flex items-center justify-center whitespace-nowrap
+            {% if request.resolver_match.url_name == 'extra_points' %}nav-glow-active-amber{% else %}text-slate-400 hover:bg-slate-700/50{% endif %}">
+    Puntos Extra
+  </a>
+  {% if user.is_staff %}
+  <a href="{% url 'quiniela:admin_panel' %}"
+     class="touch-target px-4 py-3 rounded-xl text-center text-xs font-bold uppercase tracking-wider transition flex items-center justify-center whitespace-nowrap
+            {% if request.resolver_match.url_name == 'admin_panel' %}nav-glow-active-amber{% else %}text-slate-400 hover:bg-slate-700/50{% endif %}">
+    Admin
+  </a>
+  {% endif %}
+</nav>
+
+<div class="pb-4">
+{% if panel == 'grupos' %}
+  {% include "quiniela/includes/panel_grupos.html" %}
+{% else %}
+  {% include "quiniela/includes/panel_bet.html" %}
+{% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  // Form handler for bet submission
+  function initFormHandler() {
+    const form = document.getElementById('form-pronosticos');
+    const errBox = document.getElementById('error-completo');
+    const overlay = document.getElementById('bet-overlay');
+    const btnBet = document.getElementById('btn-bet');
+
+    if (!form || !overlay) return;
+
+    const total = {{ total_dia }};
+    const csrf = form.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    function partidoCompleto(details) {
+      if (details.querySelector('input[name^="goles_local_"]:not([disabled])')) {
+        const gl = details.querySelector('input[name^="goles_local_"]');
+        const gv = details.querySelector('input[name^="goles_visitante_"]');
+        return gl.value !== '' && gv.value !== '';
+      }
+      return !!details.querySelector('input[type="radio"]:checked:not([disabled])');
+    }
+
+    function todosCompletos() {
+      let n = 0;
+      form.querySelectorAll('.match-accordion').forEach(function (el) {
+        if (partidoCompleto(el)) n++;
+      });
+      return n >= total;
+    }
+
+    function playBetAnimation() {
+      return new Promise(function (resolve) {
+        overlay.classList.remove('is-luck');
+        overlay.classList.add('is-active');
+        overlay.setAttribute('aria-hidden', 'false');
+        if (btnBet) btnBet.disabled = true;
+
+        setTimeout(function () {
+          overlay.classList.add('is-luck');
+        }, 900);
+
+        setTimeout(function () {
+          overlay.classList.remove('is-active', 'is-luck');
+          overlay.setAttribute('aria-hidden', 'true');
+          resolve();
+        }, 2400);
+      });
+    }
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (!todosCompletos()) {
+        errBox.classList.remove('hidden');
+        errBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      errBox.classList.add('hidden');
+
+      const animPromise = playBetAnimation();
+      const body = new FormData(form);
+
+      try {
+        const res = await fetch(form.action || window.location.href, {
+          method: 'POST',
+          body: body,
+          headers: { 'X-Requested-With': 'XMLHttpRequest' },
+          credentials: 'same-origin',
+        });
+        const data = await res.json().catch(function () { return {}; });
+
+        await animPromise;
+
+        if (res.ok && data.ok) {
+          window.location.href = data.redirect;
+        } else {
+          if (btnBet) btnBet.disabled = false;
+          alert(data.error || 'No se pudo registrar la apuesta. Inténtalo de nuevo.');
+        }
+      } catch (err) {
+        await animPromise;
+        if (btnBet) btnBet.disabled = false;
+        alert('Error de conexión. Comprueba tu red e inténtalo de nuevo.');
+      }
+    });
+  }
+
+  // Initialize on page load
+  if ('{{ panel }}' === 'bet') {
+    initFormHandler();
+  }
+})();
+</script>
+{% endblock %}
